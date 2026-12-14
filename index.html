@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEVCARD — Live GitHub Developer Telemetry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Animated Cyber-Grid Backdrop -->
+  <div class="cosmos-backdrop">
+    <div class="cyber-grid"></div>
+    <div class="nebula nebula-indigo"></div>
+    <div class="nebula nebula-cyan"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="toast-box hidden"></div>
+
+  <div class="shell">
+    <!-- Top Telemetry Bar -->
+    <header class="topbar reveal">
+      <div class="brand">
+        <div class="brand-hex">
+          <span>&lt;/&gt;</span>
+        </div>
+        <div>
+          <h1>DEV<span>CARD</span></h1>
+          <p>GITHUB LIVE TELEMETRY & REPO ANALYZER</p>
+        </div>
+      </div>
+
+      <div class="api-status-pill" id="apiStatusPill">
+        <span class="live-dot"></span>
+        <span>GITHUB REST API v3</span>
+      </div>
+    </header>
+
+    <!-- Search Command Bar -->
+    <section class="search-section reveal" style="--delay: 0.08s">
+      <form id="searchForm" class="command-bar">
+        <span class="prompt-prefix">github.com /</span>
+        <input
+          type="text"
+          id="usernameInput"
+          placeholder="Enter any GitHub username (e.g. torvalds, gaearon, shadcn)..."
+          autocomplete="off"
+          spellcheck="false"
+          required
+        />
+        <button type="submit" id="searchBtn" class="btn-scan">
+          <span>SCAN PROFILE</span>
+          <span class="scan-icon">⌕</span>
+        </button>
+      </form>
+
+      <!-- Quick Presets + Recent Searches -->
+      <div class="quick-bar">
+        <span class="quick-label">QUICK SCAN:</span>
+        <div class="chip-strip" id="quickChips">
+          <button type="button" class="dev-chip" data-user="torvalds">@torvalds</button>
+          <button type="button" class="dev-chip" data-user="gaearon">@gaearon</button>
+          <button type="button" class="dev-chip" data-user="sindresorhus">@sindresorhus</button>
+          <button type="button" class="dev-chip" data-user="shadcn">@shadcn</button>
+          <button type="button" class="dev-chip" data-user="addyosmani">@addyosmani</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         STATE 1: SKELETON LOADING VIEW
+    ====================================== -->
+    <section id="loadingState" class="loading-grid hidden" aria-busy="true">
+      <div class="skeleton-card sk-profile">
+        <div class="sk-circle"></div>
+        <div class="sk-line w-60"></div>
+        <div class="sk-line w-40"></div>
+        <div class="sk-line w-90"></div>
+        <div class="sk-stats-row">
+          <div class="sk-box"></div>
+          <div class="sk-box"></div>
+          <div class="sk-box"></div>
+        </div>
+      </div>
+      <div class="skeleton-card sk-chart">
+        <div class="sk-line w-50"></div>
+        <div class="sk-donut"></div>
+        <div class="sk-line w-80"></div>
+        <div class="sk-line w-70"></div>
+      </div>
+      <div class="skeleton-card sk-repos">
+        <div class="sk-line w-40"></div>
+        <div class="sk-repo-grid">
+          <div class="sk-repo-tile"></div>
+          <div class="sk-repo-tile"></div>
+          <div class="sk-repo-tile"></div>
+          <div class="sk-repo-tile"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         STATE 2: GRACEFUL ERROR VIEW (404 / 403)
+    ====================================== -->
+    <section id="errorState" class="error-panel hidden" role="alert">
+      <div class="radar-ring">
+        <span>!</span>
+      </div>
+      <h2 id="errorTitle">Developer Signal Not Found</h2>
+      <p id="errorMessage">We couldn't find a GitHub profile matching that handle. Double-check the spelling or try one of the verified profiles below.</p>
+      <div class="error-actions">
+        <button type="button" class="btn-retry" data-user="torvalds">Try @torvalds</button>
+        <button type="button" class="btn-retry" data-user="gaearon">Try @gaearon</button>
+      </div>
+    </section>
+
+    <!-- =====================================
+         STATE 3: LIVE DEVELOPER DASHBOARD
+    ====================================== -->
+    <main id="dashboardView" class="dashboard-grid hidden">
+      <!-- LEFT: 3D Holographic Developer ID Card -->
+      <aside class="holo-card-wrapper">
+        <div class="holo-card" id="holoCard">
+          <div class="holo-glare" id="holoGlare"></div>
+
+          <div class="card-top-strip">
+            <span class="id-tag" id="devIdTag">ID #000000</span>
+            <span class="joined-tag" id="devJoined">JOINED 2015</span>
+          </div>
+
+          <div class="avatar-frame">
+            <div class="avatar-orbit"></div>
+            <img id="devAvatar" src="" alt="Developer Avatar" />
+          </div>
+
+          <div class="identity-block">
+            <h2 id="devName">Developer Name</h2>
+            <a id="devHandle" href="#" target="_blank" rel="noopener noreferrer">@username ↗</a>
+            <p id="devBio" class="dev-bio">Developer bio goes here.</p>
+          </div>
+
+          <!-- Metadata Pills -->
+          <div class="meta-list" id="devMetaList"></div>
+
+          <!-- Follower / Following / Repo Telemetry -->
+          <div class="telemetry-trio">
+            <div class="t-box">
+              <strong id="statFollowers">0</strong>
+              <span>FOLLOWERS</span>
+            </div>
+            <div class="t-box">
+              <strong id="statFollowing">0</strong>
+              <span>FOLLOWING</span>
+            </div>
+            <div class="t-box">
+              <strong id="statRepos">0</strong>
+              <span>PUBLIC REPOS</span>
+            </div>
+          </div>
+
+          <div class="card-footer-actions">
+            <a id="visitGithubBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary-link">
+              Open GitHub Profile ↗
+            </a>
+            <button type="button" id="copyCardBtn" class="btn-icon-copy" title="Copy Developer Summary">
+              📋
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT: Language Chart + Top Repositories -->
+      <div class="analytics-column">
+        <!-- LEVEL UP: Language Distribution Chart -->
+        <section class="glass-panel lang-panel">
+          <div class="panel-header">
+            <div>
+              <span class="eyebrow">01 / LANGUAGE TELEMETRY</span>
+              <h3>Stack & Language Breakdown</h3>
+            </div>
+            <span class="total-stars-pill" id="totalStarsPill">★ 0 TOTAL STARS</span>
+          </div>
+
+          <div class="lang-visual-grid">
+            <div class="donut-stage">
+              <svg id="langDonutSvg" viewBox="0 0 180 180" class="donut-svg">
+                <circle class="donut-track" cx="90" cy="90" r="68"></circle>
+                <g id="donutSegments"></g>
+              </svg>
+              <div class="donut-center">
+                <strong id="topLangName">—</strong>
+                <span id="topLangPct">TOP STACK</span>
+              </div>
+            </div>
+
+            <div id="langBarsList" class="lang-bars-list">
+              <!-- Language bars injected dynamically -->
+            </div>
+          </div>
+        </section>
+
+        <!-- TOP REPOSITORIES SHOWCASE -->
+        <section class="glass-panel repos-panel">
+          <div class="panel-header repo-header-row">
+            <div>
+              <span class="eyebrow">02 / REPOSITORY INDEX</span>
+              <h3>Top Repositories</h3>
+            </div>
+
+            <div class="repo-controls">
+              <select id="langFilterSelect" class="control-select" aria-label="Filter repositories by language">
+                <option value="all">All Languages</option>
+              </select>
+              <select id="sortRepoSelect" class="control-select" aria-label="Sort repositories">
+                <option value="stars">★ Most Stars</option>
+                <option value="updated">🕒 Recently Updated</option>
+                <option value="forks">⑂ Most Forks</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="repoGrid" class="repo-grid">
+            <!-- Repository cards injected here -->
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      Engineered by <strong>Nivesh Bhoir</strong> • Ascent Labs Web Development Internship (Level 2 — Task 2)
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
